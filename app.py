@@ -164,17 +164,19 @@ def webhook():
         log.error("No admin IDs configured; cannot forward user message")
         return jsonify(ok=True)
 
-    # Don't forward /start as a regular support message.
+    # Handle /start without forwarding it as a support message.
     if text.startswith("/start"):
-        first_name = message.get("from", {}).get("first_name", "ಸ್ನೇಹಿತರೆ")
-        safe_name = html.escape(str(first_name))
         telegram("sendMessage", {
             "chat_id": chat_id,
             "text": (
-                f"<b>Hi {safe_name}! Send your message here. Our admin will reply to you.</b>\\n\\n"
-                f"<b>ನಮಸ್ಕಾರ {safe_name}! ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಕಳುಹಿಸಿ. ನಮ್ಮ ಅಡ್ಮಿನ್ ನಿಮಗೆ ಉತ್ತರ ಕೊಡುತ್ತಾರೆ.</b>"
+                "👋 Hi! Send your message here. Our admin will reply to you.\n\n"
+                "👋 ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಕಳುಹಿಸಿ. ನಮ್ಮ ಅಡ್ಮಿನ್ ನಿಮಗೆ ಉತ್ತರ ಕೊಡುತ್ತಾರೆ."
             ),
-            "parse_mode": "HTML"
+            "reply_markup": {
+                "inline_keyboard": [[
+                    {"text": "📢 Main Channel", "url": "https://t.me/rkn_update"}
+                ]]
+            }
         })
         return jsonify(ok=True)
 
