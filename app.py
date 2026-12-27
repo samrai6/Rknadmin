@@ -165,10 +165,10 @@ def webhook():
 
     # Don't forward /start as a regular support message.
     if text.startswith("/start"):
-        first_name = message.get("from", {}).get("first_name", "there")
+        first_name = message.get("from", {}).get("first_name", "ಸ್ನೇಹಿತರೆ")
         telegram("sendMessage", {
             "chat_id": chat_id,
-            "text": f"Hi {first_name}! Send your message here. Our admin will reply to you."
+            "text": f"ನಮಸ್ಕಾರ {first_name}! ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಕಳುಹಿಸಿ. ನಮ್ಮ ನಿರ್ವಾಹಕರು ನಿಮಗೆ ಉತ್ತರಿಸುತ್ತಾರೆ."
         })
         return jsonify(ok=True)
 
