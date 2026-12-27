@@ -21,6 +21,39 @@ API = f"https://api.telegram.org/bot{BOT_TOKEN}" if BOT_TOKEN else ""
 # In-memory mapping is suitable only for the first demo. Use Redis/Postgres for persistence.
 # Each copied message ID maps to the original user's chat ID, for replies from either admin.
 REPLY_MAP = {}
+COMMANDS_REGISTERED = False
+
+USER_COMMANDS = [
+    {"command": "start", "description": "Start the support bot"}
+]
+ADMIN_COMMANDS = USER_COMMANDS + [
+    {"command": "help", "description": "Show admin commands"},
+    {"command": "stats", "description": "View bot statistics"},
+    {"command": "broadcast", "description": "Broadcast a message to users"},
+    {"command": "ban", "description": "Block a user"},
+    {"command": "unban", "description": "Unblock a user"},
+    {"command": "close", "description": "Close a support conversation"},
+    {"command": "open", "description": "Reopen a support conversation"},
+    {"command": "admins", "description": "Show configured admins"}
+]
+
+
+def register_command_menus():
+    """Show only /start to users and the full command list to each admin."""
+    global COMMANDS_REGISTERED
+    if COMMANDS_REGISTERED or not BOT_TOKEN:
+        return
+    try:
+        telegram("setMyCommands", {"commands": USER_COMMANDS})
+        for admin_id in ADMIN_IDS:
+            telegram("setMyCommands", {
+                "commands": ADMIN_COMMANDS,
+                "scope": {"type": "chat", "chat_id": int(admin_id)}
+            })
+        COMMANDS_REGISTERED = True
+        log.info("Telegram command menus registered for users and admins")
+    except Exception:
+        log.exception("Could not register Telegram command menus")
 
 
 def telegram(method, payload):
@@ -75,6 +108,7 @@ def bot_status():
 
 @app.post("/webhook")
 def webhook():
+    register_command_menus()
     if WEBHOOK_SECRET:
         supplied = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
         if supplied != WEBHOOK_SECRET:
