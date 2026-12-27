@@ -175,7 +175,7 @@ def webhook():
             "parse_mode": "HTML",
             "reply_markup": {
                 "inline_keyboard": [[
-                    {"text": "📢 Main Channel", "url": "https://t.me/rkn_update"}
+                    {"text": "📢 Main Channel", "url": "https://t.me/rkn_update", "style": "primary"}
                 ]]
             }
         })
