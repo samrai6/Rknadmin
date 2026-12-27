@@ -45,6 +45,34 @@ def health():
                    admin_count=len(ADMIN_IDS)), 200
 
 
+@app.get("/bot-status")
+def bot_status():
+    """Check the configured token with Telegram without exposing the token."""
+    if not BOT_TOKEN:
+        return jsonify(ok=False, error="BOT_TOKEN is not configured"), 503
+    try:
+        response = requests.get(f"{API}/getMe", timeout=15)
+        try:
+            data = response.json()
+        except ValueError:
+            return jsonify(ok=False, http_status=response.status_code,
+                           error="Telegram returned a non-JSON response"), 502
+
+        if response.ok and data.get("ok"):
+            result = data.get("result", {})
+            return jsonify(ok=True, bot_username=result.get("username"),
+                           bot_id=result.get("id")), 200
+
+        log.error("Telegram getMe failed: HTTP %s; %s",
+                  response.status_code, data.get("description", "Unknown error"))
+        return jsonify(ok=False, http_status=response.status_code,
+                       error_code=data.get("error_code"),
+                       description=data.get("description", "Telegram API error")), 502
+    except requests.RequestException:
+        log.exception("Telegram getMe request failed")
+        return jsonify(ok=False, error="Could not reach Telegram API"), 502
+
+
 @app.post("/webhook")
 def webhook():
     if WEBHOOK_SECRET:
