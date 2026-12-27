@@ -32,8 +32,6 @@ ADMIN_COMMANDS = USER_COMMANDS + [
     {"command": "broadcast", "description": "Broadcast a message to users"},
     {"command": "ban", "description": "Block a user"},
     {"command": "unban", "description": "Unblock a user"},
-    {"command": "close", "description": "Close a support conversation"},
-    {"command": "open", "description": "Reopen a support conversation"},
 ]
 
 
