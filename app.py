@@ -168,7 +168,7 @@ def webhook():
         first_name = message.get("from", {}).get("first_name", "ಸ್ನೇಹಿತರೆ")
         telegram("sendMessage", {
             "chat_id": chat_id,
-            "text": f"ನಮಸ್ಕಾರ {first_name}! ನಿಮ್ಮ ಮೆಸೇಜ್ ಇಲ್ಲಿ ಕಳುಹಿಸಿ. ನಮ್ಮ ಅಡ್ಮಿನ್ ನಿಮಗೆ ರಿಪ್ಲೈ ಮಾಡುತ್ತಾರೆ."
+            "text": f"Hi {first_name}! Nimma message illi kalisi. Namma admin nimge reply madtare."
         })
         return jsonify(ok=True)
 
