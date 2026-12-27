@@ -22,6 +22,7 @@ API = f"https://api.telegram.org/bot{BOT_TOKEN}" if BOT_TOKEN else ""
 # Each copied message ID maps to the original user's chat ID, for replies from either admin.
 REPLY_MAP = {}
 COMMANDS_REGISTERED = False
+REGISTERED_ADMIN_MENUS = set()
 
 USER_COMMANDS = [
     {"command": "start", "description": "Start the support bot"}
@@ -36,31 +37,48 @@ ADMIN_COMMANDS = USER_COMMANDS + [
 
 
 def register_command_menus():
-    """Show only /start to users and the full command list to each admin."""
+    """Show /start to users and admin commands in each available admin chat."""
     global COMMANDS_REGISTERED
-    if COMMANDS_REGISTERED or not BOT_TOKEN:
+    if not BOT_TOKEN:
         return
-    try:
-        telegram("setMyCommands", {"commands": USER_COMMANDS})
-        for admin_id in ADMIN_IDS:
+
+    if not COMMANDS_REGISTERED:
+        try:
+            telegram("setMyCommands", {"commands": USER_COMMANDS})
+            COMMANDS_REGISTERED = True
+            log.info("Registered the public /start command menu")
+        except Exception as exc:
+            log.error("Could not register public command menu: %s", exc)
+            return
+
+    for admin_id in ADMIN_IDS - REGISTERED_ADMIN_MENUS:
+        try:
             telegram("setMyCommands", {
                 "commands": ADMIN_COMMANDS,
                 "scope": {"type": "chat", "chat_id": int(admin_id)}
             })
-        COMMANDS_REGISTERED = True
-        log.info("Telegram command menus registered for users and admins")
-    except Exception:
-        log.exception("Could not register Telegram command menus")
+            REGISTERED_ADMIN_MENUS.add(admin_id)
+            log.info("Registered admin command menu for admin %s", admin_id)
+        except Exception as exc:
+            log.error(
+                "Could not register command menu for admin %s: %s. "
+                "Ask that admin to open the bot and press /start, then retry.",
+                admin_id, exc
+            )
 
 
 def telegram(method, payload):
     if not API:
         raise RuntimeError("BOT_TOKEN is not configured")
     response = requests.post(f"{API}/{method}", json=payload, timeout=25)
-    response.raise_for_status()
-    data = response.json()
-    if not data.get("ok"):
-        raise RuntimeError(data.get("description", "Telegram API error"))
+    try:
+        data = response.json()
+    except ValueError:
+        response.raise_for_status()
+        raise RuntimeError("Telegram returned a non-JSON response")
+    if not response.ok or not data.get("ok"):
+        description = data.get("description", f"Telegram HTTP {response.status_code}")
+        raise RuntimeError(f"{description} (HTTP {response.status_code})")
     return data["result"]
 
 
