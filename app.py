@@ -169,8 +169,8 @@ def webhook():
         telegram("sendMessage", {
             "chat_id": chat_id,
             "text": (
-                "<b>👋 Message this bot. Admin will reply.</b>\n\n"
-                "<b>👋 ಈ ಬಾಟ್‌ಗೆ ಮೆಸೇಜ್ ಮಾಡಿ. ಅಡ್ಮಿನ್ ಉತ್ತರಿಸುತ್ತಾರೆ.</b>"
+                "<b>👋 Hi! Send your message here. Our bot admin will reply to you.</b>\n\n"
+                "<b>👋 ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಬಾಟ್‌ಗೆ ಕಳುಹಿಸಿ. ನಮ್ಮ ಅಡ್ಮಿನ್ ನಿಮಗೆ ಉತ್ತರ ಕೊಡುತ್ತಾರೆ.</b>"
             ),
             "parse_mode": "HTML",
             "reply_markup": {
