@@ -1,5 +1,6 @@
 import os
 import logging
+import html
 import requests
 from flask import Flask, request, jsonify
 
@@ -166,9 +167,14 @@ def webhook():
     # Don't forward /start as a regular support message.
     if text.startswith("/start"):
         first_name = message.get("from", {}).get("first_name", "ಸ್ನೇಹಿತರೆ")
+        safe_name = html.escape(str(first_name))
         telegram("sendMessage", {
             "chat_id": chat_id,
-            "text": f"Hi {first_name}! Nimma message illi kalisi. Namma admin nimge reply madtare."
+            "text": (
+                f"<b>Hi {safe_name}! Send your message here. Our admin will reply to you.</b>\\n\\n"
+                f"<b>ನಮಸ್ಕಾರ {safe_name}! ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಕಳುಹಿಸಿ. ನಮ್ಮ ಅಡ್ಮಿನ್ ನಿಮಗೆ ಉತ್ತರ ಕೊಡುತ್ತಾರೆ.</b>"
+            ),
+            "parse_mode": "HTML"
         })
         return jsonify(ok=True)
 
