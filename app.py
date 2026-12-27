@@ -169,9 +169,10 @@ def webhook():
         telegram("sendMessage", {
             "chat_id": chat_id,
             "text": (
-                "👋 Hi! Send your message here. Our admin will reply to you.\n\n"
-                "👋 ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಕಳುಹಿಸಿ. ನಮ್ಮ ಅಡ್ಮಿನ್ ನಿಮಗೆ ಉತ್ತರ ಕೊಡುತ್ತಾರೆ."
+                "<b>👋 Hi! Send your message here. Our admin will reply to you.</b>\n\n"
+                "<b>👋 ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಕಳುಹಿಸಿ. ನಮ್ಮ ಅಡ್ಮಿನ್ ನಿಮಗೆ ಉತ್ತರ ಕೊಡುತ್ತಾರೆ.</b>"
             ),
+            "parse_mode": "HTML",
             "reply_markup": {
                 "inline_keyboard": [[
                     {"text": "📢 Main Channel", "url": "https://t.me/rkn_update"}
