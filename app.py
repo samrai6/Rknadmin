@@ -181,22 +181,14 @@ def webhook():
         })
         return jsonify(ok=True)
 
-    user = message.get("from", {})
-    label = user.get("username")
-    identity = f"@{label}" if label else f"{user.get('first_name', 'User')} (ID: {chat_id})"
-
     for admin_id in ADMIN_IDS:
         try:
-            copied = telegram("copyMessage", {
+            forwarded = telegram("forwardMessage", {
                 "chat_id": int(admin_id),
                 "from_chat_id": chat_id,
                 "message_id": message["message_id"]
             })
-            REPLY_MAP[str(copied["message_id"])] = chat_id
-            telegram("sendMessage", {
-                "chat_id": int(admin_id),
-                "text": f"Message from {identity}\nReply directly to the copied message above."
-            })
+            REPLY_MAP[str(forwarded["message_id"])] = chat_id
         except Exception:
             log.exception("Could not forward user message to admin %s", admin_id)
 
