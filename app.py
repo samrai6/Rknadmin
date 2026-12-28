@@ -169,7 +169,7 @@ def webhook():
         telegram("sendMessage", {
             "chat_id": chat_id,
             "text": (
-                "<b>👋 Hi! Send your message here. Our bot admin will reply to you.</b>\n\n"
+                "<b>👋 Hi! Send your message here. Our bot admin will reply to you.</b>\\n\\n"
                 "<b>👋 ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಬಾಟ್‌ಗೆ ಕಳುಹಿಸಿ. ನಮ್ಮ ಅಡ್ಮಿನ್ ನಿಮಗೆ ಉತ್ತರ ಕೊಡುತ್ತಾರೆ.</b>"
             ),
             "parse_mode": "HTML",
@@ -181,14 +181,22 @@ def webhook():
         })
         return jsonify(ok=True)
 
+    user = message.get("from", {})
+    label = user.get("username")
+    identity = f"@{label}" if label else f"{user.get('first_name', 'User')} (ID: {chat_id})"
+
     for admin_id in ADMIN_IDS:
         try:
-            forwarded = telegram("forwardMessage", {
+            copied = telegram("copyMessage", {
                 "chat_id": int(admin_id),
                 "from_chat_id": chat_id,
                 "message_id": message["message_id"]
             })
-            REPLY_MAP[str(forwarded["message_id"])] = chat_id
+            REPLY_MAP[str(copied["message_id"])] = chat_id
+            telegram("sendMessage", {
+                "chat_id": int(admin_id),
+                "text": f"Message from {identity}\\nReply directly to the copied message above."
+            })
         except Exception:
             log.exception("Could not forward user message to admin %s", admin_id)
 
