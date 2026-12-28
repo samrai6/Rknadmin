@@ -184,10 +184,9 @@ def webhook():
     user = message.get("from", {})
     username = user.get("username")
     full_name = " ".join(part for part in [user.get("first_name"), user.get("last_name")] if part).strip() or "User"
-    identity_parts = [html.escape(full_name), f"ID: {chat_id}"]
-    if username:
-        identity_parts.insert(0, f"@{html.escape(username)}")
-    identity = " | ".join(identity_parts)
+    username_text = f"@{html.escape(username)}" if username else html.escape(full_name)
+    name_text = html.escape(full_name)
+
 
     for admin_id in ADMIN_IDS:
         try:
@@ -199,7 +198,7 @@ def webhook():
             REPLY_MAP[str(copied["message_id"])] = chat_id
             telegram("sendMessage", {
                 "chat_id": int(admin_id),
-                "text": f"<b>Message from {identity}</b>\\nReply directly to the copied message above.",
+                "text": f"<b>Message from</b> {username_text} <b>| {name_text} | ID: {chat_id}</b>\nReply directly to the copied message above.",
                 "parse_mode": "HTML"
             })
         except Exception:
